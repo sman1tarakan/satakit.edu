@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMAN 1 Tarakan · Peminjaman Barang (Open Request)</title>
+  <!-- Font Awesome untuk ikon interaktif -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #d4e8ff 0%, #a8c9ff 100%);
+      min-height: 100vh;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .dashboard {
+      max-width: 1300px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      border-radius: 3rem;
+      box-shadow: 0 30px 50px rgba(0, 45, 90, 0.3);
+      padding: 2rem;
+      border: 1px solid rgba(100, 160, 250, 0.6);
+    }
+
+    /* header sekolah biru */
+    .school-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #0a3a6b, #1f5a9e);
+      padding: 1.5rem 2.2rem;
+      border-radius: 2.5rem;
+      margin-bottom: 2rem;
+      color: white;
+      box-shadow: 0 12px 0 #052a4a;
+    }
+
+    .school-header h1 {
+      font-size: 2.3rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .school-header h1 i {
+      background: #ffc107;
+      color: #0a3a6b;
+      padding: 0.7rem;
+      border-radius: 50%;
+      font-size: 2rem;
+    }
+
+    .badge-tarakan {
+      background: #ffb347;
+      color: #052a4a;
+      padding: 0.7rem 2rem;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      box-shadow: 0 6px 0 #b16400;
+    }
+
+    /* grid statistik interaktif */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: #c7e0ff;
+      border-radius: 2rem;
+      padding: 1.5rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      box-shadow: 0 8px 0 #3a6bb0, 0 10px 18px -8px #022c55;
+      transition: all 0.15s ease;
+      border: 1px solid white;
+      cursor: pointer;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 0 #2a5794, 0 18px 25px -8px #011f3f;
+    }
+
+    .stat-icon {
+      background: #1f5a9e;
+      color: white;
+      width: 4rem;
+      height: 4rem;
+      border-radius: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      box-shadow: inset 0 -3px 0 #08336b;
+    }
+
+    .stat-content h3 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #042c55;
+      line-height: 1;
+    }
+
+    .stat-content p {
+      color: #1a3d64;
+      font-weight: 600;
+    }
+
+    /* layout 2 kolom */
+    .main-panels {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 1.8rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 800px) {
+      .main-panels {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* panel biru */
+    .panel {
+      background: #e2f0ff;
+      border-radius: 2.5rem;
+      padding: 1.8rem;
+      box-shadow: inset 0 2px 5px #b0ceff, 0 15px 20px -8px #1f4880;
+      border: 1px solid white;
+    }
+
+    .panel-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #023b77;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      border-bottom: 3px dashed #1f5a9e;
+      padding-bottom: 0.7rem;
+    }
+
+    .panel-title i {
+      background: #1f5a9e;
+      color: white;
+      padding: 0.6rem;
+      border-radius: 1rem;
+    }
+
+    /* FORM PEMINJAMAN UTAMA */
+    .request-form {
+      background: #d1e5ff;
+      border-radius: 2.2rem;
+      padding: 1.8rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.4rem;
+    }
+
+    .form-group label {
+      font-weight: 700;
+      color: #00337a;
+      display: block;
+      margin-bottom: 0.4rem;
+      font-size: 1.1rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 1rem 1.4rem;
+      border: none;
+      border-radius: 3rem;
+      background: white;
+      font-size: 1rem;
+      box-shadow: inset 0 3px 8px #9bb9ec, 0 4px 0 #3a6bb0;
+    }
+
+    select.form-control {
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300337a'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      background-size: 1.5rem;
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .row-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .btn-primary {
+      background: #0f4c9e;
+      border: none;
+      color: white;
+      font-weight: 700;
+      padding: 1rem 2rem;
+      border-radius: 3rem;
+      font-size: 1.2rem;
+      box-shadow: 0 8px 0 #052f5c;
+      cursor: pointer;
+      transition: 0.07s;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+    }
+
+    .btn-primary:active {
+      transform: translateY(8px);
+      box-shadow: none;
+    }
+
+    /* Daftar permintaan aktif */
+    .request-list {
+      background: #c2d9fc;
+      border-radius: 2rem;
+      padding: 1.2rem;
+      max-height: 450px;
+      overflow-y: auto;
+    }
+
+    .request-item {
+      background: white;
+      border-radius: 2rem;
+      padding: 1rem 1.3rem;
+      margin-bottom: 0.8rem;
+      border-left: 8px solid #1f5a9e;
+      box-shadow: 0 4px 0 #7a9fdb;
+      transition: 0.1s;
+      cursor: pointer;
+    }
+
+    .request-item:hover {
+      transform: translateX(5px);
+      background: #f5f9ff;
+    }
+
+    .request-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.4rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .request-name {
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #002856;
+    }
+
+    .request-time {
+      font-size: 0.8rem;
+      background: #dcebff;
+      padding: 0.3rem 0.8rem;
+      border-radius: 30px;
+      color: #00337a;
+    }
+
+    .request-barang {
+      font-weight: 600;
+      color: #04396e;
+      margin: 0.4rem 0;
+      word-break: break-word;
+    }
+
+    .request-keperluan {
+      background: #eef5ff;
+      padding: 0.4rem 1rem;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      color: #022e5a;
+      display: inline-block;
+      margin-top: 0.3rem;
+    }
+
+    .kelas-jurusan {
+      font-size: 0.85rem;
+      color: #1f4a7a;
+      margin-top: 0.3rem;
+      background: #e2edff;
+      padding: 0.2rem 0.8rem;
+      border-radius: 30px;
+      display: inline-block;
+    }
+
+    /* Status badge - bisa diklik */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 1rem;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 0.5rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      width: fit-content;
+    }
+
+    .status-badge.menunggu {
+      background: #ffd966;
+      color: #7a4d00;
+      border-left: 4px solid #ffb700;
+    }
+
+    .status-badge.dipinjamkan {
+      background: #b7e0b7;
+      color: #0a5c0a;
+      border-left: 4px solid #28a745;
+    }
+
+    .status-badge i {
+      font-size: 1rem;
+    }
+
+    .status-badge:hover {
+      filter: brightness(0.95);
+      transform: scale(1.02);
+    }
+
+    .badge-pending {
+      background: #ffb851;
+      padding: 0.2rem 1rem;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #001f42;
+    }
+
+    /* panel kanan: log aktivitas & interaktif */
+    .activity-log {
+      background: #d1e2fd;
+      border-radius: 2rem;
+      padding: 1.2rem;
+      max-height: 250px;
+      overflow-y: auto;
+      margin-bottom: 1.2rem;
+    }
+
+    .log-item {
+      background: white;
+      border-radius: 2rem;
+      padding: 0.8rem 1.2rem;
+      margin-bottom: 0.7rem;
+      border-left: 6px solid #1f5a9e;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: 0.95rem;
+    }
+
+    /* REVIEW SECTION */
+    .review-section {
+      background: #b5d2ff;
+      border-radius: 2rem;
+      padding: 1.5rem;
+      margin: 1.2rem 0;
+    }
+
+    .review-title {
+      font-weight: 700;
+      color: #002856;
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .rating-stars {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      font-size: 2rem;
+      color: #cccccc;
+      cursor: pointer;
+    }
+
+    .rating-stars i {
+      transition: all 0.2s;
+      color: #ffe08c;
+      text-shadow: 0 2px 2px rgba(0,0,0,0.1);
+    }
+
+    .rating-stars i.active {
+      color: #ffb700;
+      text-shadow: 0 0 10px #ffb700;
+    }
+
+    .rating-stars i:hover {
+      transform: scale(1.1);
+      color: #ffb700;
+    }
+
+    .review-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      margin-top: 0.5rem;
+    }
+
+    .review-textarea {
+      width: 100%;
+      padding: 1rem;
+      border: none;
+      border-radius: 1.5rem;
+      font-size: 1rem;
+      box-shadow: inset 0 3px 8px #9bb9ec;
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .btn-review {
+      background: #1f5a9e;
+      color: white;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 3rem;
+      font-weight: 700;
+      box-shadow: 0 5px 0 #0a3161;
+      cursor: pointer;
+      transition: 0.07s;
+      align-self: flex-end;
+    }
+
+    .btn-review:active {
+      transform: translateY(5px);
+      box-shadow: none;
+    }
+
+    .review-list {
+      margin-top: 1.2rem;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .review-item {
+      background: white;
+      border-radius: 1.5rem;
+      padding: 0.8rem 1.2rem;
+      margin-bottom: 0.7rem;
+      border-left: 5px solid #ffb851;
+    }
+
+    .review-item-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.3rem;
+    }
+
+    .reviewer-name {
+      font-weight: 700;
+      color: #023b77;
+    }
+
+    .review-stars {
+      color: #ffb700;
+    }
+
+    .review-text {
+      color: #1a3d64;
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    .btn-small {
+      background: #1f5a9e;
+      color: white;
+      border: none;
+      padding: 0.5rem 1.2rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      box-shadow: 0 4px 0 #08356b;
+      cursor: pointer;
+      transition: 0.05s;
+      margin-right: 0.5rem;
+    }
+
+    .btn-small:active {
+      transform: translateY(4px);
+      box-shadow: none;
+    }
+
+    /* BUBBLE NOTIFICATION */
+    .bubble-notification {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: white;
+      border-radius: 4rem;
+      padding: 1.5rem 2.5rem;
+      box-shadow: 0 20px 40px rgba(0, 40, 80, 0.4), 0 0 0 4px #1f5a9e;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      z-index: 9999;
+      animation: popInOut 2.5s ease-in-out forwards;
+      pointer-events: none;
+      border: 2px solid #ffc107;
+    }
+
+    @keyframes popInOut {
+      0% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0;
+      }
+      15% {
+        transform: translate(-50%, -50%) scale(1.1);
+        opacity: 1;
+      }
+      25% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      75% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+      }
+      90% {
+        transform: translate(-50%, -50%) scale(1.1);
+        opacity: 0.9;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0;
+      }
+    }
+
+    .bubble-icon {
+      background: #28a745;
+      color: white;
+      width: 4rem;
+      height: 4rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      box-shadow: 0 5px 0 #166b2b;
+    }
+
+    .bubble-text {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #00337a;
+    }
+
+    /* MODAL VERIFIKASI 2 LANGKAH */
+    .verification-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 20, 40, 0.7);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      animation: modalFadeIn 0.3s ease;
+    }
+
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .verification-card {
+      background: white;
+      border-radius: 3rem;
+      padding: 2.5rem;
+      max-width: 450px;
+      width: 90%;
+      box-shadow: 0 30px 60px rgba(0, 40, 80, 0.5), 0 0 0 5px #1f5a9e;
+      animation: cardPopIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 2px solid #ffc107;
+    }
+
+    @keyframes cardPopIn {
+      0% {
+        transform: scale(0.5);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .verification-icon {
+      font-size: 4rem;
+      text-align: center;
+      color: #ffb700;
+      margin-bottom: 1rem;
+    }
+
+    .verification-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #00337a;
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .verification-question {
+      font-size: 1.2rem;
+      color: #1a3d64;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      font-weight: 500;
+    }
+
+    .verification-item {
+      background: #e2f0ff;
+      border-radius: 2rem;
+      padding: 1rem 1.5rem;
+      margin-bottom: 1rem;
+      border-left: 6px solid #1f5a9e;
+    }
+
+    .verification-item p {
+      margin: 0.2rem 0;
+    }
+
+    .verification-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .verification-btn {
+      flex: 1;
+      padding: 1rem;
+      border: none;
+      border-radius: 3rem;
+      font-weight: 700;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all 0.1s;
+      box-shadow: 0 6px 0;
+    }
+
+    .verification-btn:active {
+      transform: translateY(6px);
+      box-shadow: none;
+    }
+
+    .btn-ya {
+      background: #28a745;
+      color: white;
+      box-shadow: 0 6px 0 #166b2b;
+    }
+
+    .btn-tidak {
+      background: #dc3545;
+      color: white;
+      box-shadow: 0 6px 0 #921b28;
+    }
+
+    .footer {
+      margin-top: 2rem;
+      text-align: center;
+      color: #01316d;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <!-- header sekolah -->
+    <div class="school-header">
+      <h1>
+        <i class="fas fa-pencil-alt"></i> 
+        SMAN 1 TARAKAN
+      </h1>
+      <div class="badge-tarakan">
+        <i class="fas fa-map-pin"></i> Kalimantan Utara
+      </div>
+    </div>
+
+    <!-- Statistik interaktif -->
+    <div class="stats-grid">
+      <div class="stat-card" onclick="alert('Total ' + (requests?.length || 0) + ' permintaan peminjaman')">
+        <div class="stat-icon"><i class="fas fa-clipboard-list"></i></div>
+        <div class="stat-content">
+          <h3 id="total-permintaan">0</h3>
+          <p>Total Permintaan</p>
+        </div>
+      </div>
+      <div class="stat-card" onclick="alert('Saat ini ' + requests?.filter(r => r.status === 'dipinjamkan').length + ' barang sedang dipinjam')">
+        <div class="stat-icon"><i class="fas fa-hand-holding"></i></div>
+        <div class="stat-content">
+          <h3 id="total-dipinjamkan">0</h3>
+          <p>Dipinjam</p>
+        </div>
+      </div>
+      <div class="stat-card" onclick="alert(requests?.filter(r => r.status === 'menunggu').length + ' permintaan sedang menunggu')">
+        <div class="stat-icon"><i class="fas fa-hourglass-half"></i></div>
+        <div class="stat-content">
+          <h3 id="total-menunggu">0</h3>
+          <p>Menunggu</p>
+        </div>
+      </div>
+      <div class="stat-card" onclick="alert('Sudah ' + requests?.filter(r => r.status === 'selesai').length + ' permintaan selesai')">
+        <div class="stat-icon"><i class="fas fa-check-double"></i></div>
+        <div class="stat-content">
+          <h3 id="total-selesai">0</h3>
+          <p>Selesai</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel Utama -->
+    <div class="main-panels">
+      <!-- KIRI: Formulir dengan KELAS & JURUSAN -->
+      <div class="panel">
+        <div class="panel-title">
+          <i class="fas fa-edit"></i> Form Peminjaman Barang
+        </div>
+        
+        <div class="request-form">
+          <div class="form-group">
+            <label><i class="fas fa-user-graduate"></i> Nama Lengkap Siswa</label>
+            <input type="text" class="form-control" id="nama-siswa" placeholder="Contoh: Andi Saputra" value="">
+          </div>
+          
+          <!-- KELAS (dropdown 10,11,12) dan JURUSAN (input bebas) -->
+          <div class="row-2col">
+            <div class="form-group">
+              <label><i class="fas fa-layer-group"></i> Kelas</label>
+              <select class="form-control" id="kelas-siswa">
+                <option value="10">Kelas 10</option>
+                <option value="11">Kelas 11</option>
+                <option value="12" selected>Kelas 12</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-graduation-cap"></i> Jurusan</label>
+              <input type="text" class="form-control" id="jurusan-siswa" placeholder="Contoh: IPA, IPS, Bahasa, dll" value="">
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label><i class="fas fa-box-open"></i> Barang yang Dibutuhkan *</label>
+            <input type="text" class="form-control" id="nama-barang" placeholder="Tulis barang yang ingin dipinjam..." value="">
+          </div>
+          
+          <div class="row-2col">
+            <div class="form-group">
+              <label><i class="fas fa-hashtag"></i> Jumlah</label>
+              <input type="number" class="form-control" id="jumlah-barang" min="1" value="1">
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-calendar"></i> Tanggal Pinjam</label>
+              <input type="date" class="form-control" id="tanggal-pinjam" value="2026-03-13">
+            </div>
+          </div>
+          
+          <!-- TANGGAL PENGEMBALIAN -->
+          <div class="form-group">
+            <label><i class="fas fa-calendar-check"></i> Tanggal Pengembalian *</label>
+            <input type="date" class="form-control" id="tanggal-kembali" value="2026-03-20">
+          </div>
+          
+          <div class="form-group">
+            <label><i class="fas fa-pencil-alt"></i> Keperluan / Keterangan</label>
+            <textarea class="form-control" id="keperluan" placeholder="Contoh: Untuk presentasi tugas kelompok, praktek video, dll..."></textarea>
+          </div>
+          
+          <button class="btn-primary" id="btnAjukan">
+            <i class="fas fa-paper-plane"></i> Ajukan Peminjaman
+          </button>
+        </div>
+
+        <!-- List permintaan terkini dengan STATUS -->
+        <div style="margin-top: 1.8rem;">
+          <div style="display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1rem;">
+            <i class="fas fa-list-ul" style="color:#00337a; font-size:1.4rem;"></i>
+            <h3 style="color:#00337a;">Permintaan Terkini</h3>
+            <span class="badge-pending" id="jumlah-request">0 barang</span>
+          </div>
+          <div class="request-list" id="request-list-container">
+            <div class="request-item">
+              <div class="request-header">
+                <span class="request-name">System</span>
+                <span class="request-time">-</span>
+              </div>
+              <div class="request-barang">Silakan ajukan peminjaman barang melalui form di atas</div>
+              <span class="request-keperluan">Mulai dengan mengisi form</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KANAN: Ulasan & Rating + Log -->
+      <div class="panel">
+        <div class="panel-title">
+          <i class="fas fa-star"></i> Ulasan & Rating
+        </div>
+        
+        <!-- REVIEW SECTION -->
+        <div class="review-section">
+          <div class="review-title">
+            <i class="fa-regular fa-comment-dots"></i> Beri Ulasan & Rating
+          </div>
+          
+          <!-- Rating Bintang 1-5 -->
+          <div class="rating-stars" id="ratingStars">
+            <i class="fa-regular fa-star" data-rating="1"></i>
+            <i class="fa-regular fa-star" data-rating="2"></i>
+            <i class="fa-regular fa-star" data-rating="3"></i>
+            <i class="fa-regular fa-star" data-rating="4"></i>
+            <i class="fa-regular fa-star" data-rating="5"></i>
+          </div>
+          
+          <!-- Input Ulasan Bebas -->
+          <div class="review-input-group">
+            <input type="text" class="review-textarea" id="reviewerName" placeholder="Nama Anda (opsional)" style="min-height: auto; padding: 0.8rem;">
+            <textarea class="review-textarea" id="reviewText" placeholder="Tulis ulasan, kritik, saran, atau ekspresi bebas Anda di sini..."></textarea>
+            <button class="btn-review" id="btnKirimReview">
+              <i class="fa-regular fa-paper-plane"></i> Kirim Ulasan
+            </button>
+          </div>
+          
+          <!-- Daftar Ulasan -->
+          <div class="review-list" id="reviewListContainer">
+            <div class="review-item">
+              <div class="review-item-header">
+                <span class="reviewer-name">System</span>
+                <span class="review-stars">⭐⭐⭐⭐⭐</span>
+              </div>
+              <div class="review-text">Selamat datang! Silakan beri ulasan dan rating bintang.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity Log -->
+        <div style="margin-top: 1rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+            <i class="fas fa-stream" style="color:#00337a;"></i>
+            <h4 style="color:#00337a;">Aktivitas Terbaru</h4>
+          </div>
+          <div class="activity-log" id="log-container">
+            <div class="log-item">
+              <i class="fas fa-circle" style="color: #1f5a9e;"></i> 
+              Sistem siap digunakan.
+            </div>
+          </div>
+        </div>
+
+        <!-- Tombol interaktif -->
+        <div style="display: flex; gap: 0.8rem; margin-top: 0.5rem; flex-wrap: wrap;">
+          <button class="btn-small" id="btnSimulasi"><i class="fa-regular fa-clock"></i> Simulasi request</button>
+          <button class="btn-small" id="btnHapusLog"><i class="fa-regular fa-trash-can"></i> Bersihkan log</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- footer -->
+    <div class="footer">
+      <i class="fa-regular fa-registered"></i> SMAN 1 TARAKAN – BERSIH DISIPLIN SANTUN PEDULI
+    </div>
+  </div>
+
+  <!-- BUBBLE NOTIFICATION -->
+  <div id="bubbleContainer"></div>
+
+  <!-- MODAL VERIFIKASI -->
+  <div id="verificationModalContainer"></div>
+
+  <script>
+    (function() {
+      // ==================== LOCAL STORAGE ====================
+      const STORAGE_KEY_REQUESTS = 'sman1_tarakan_requests_v5'; // versi dengan selesai langsung
+      const STORAGE_KEY_REVIEWS = 'sman1_tarakan_reviews';
+      const STORAGE_KEY_LOGS = 'sman1_tarakan_logs';
+
+      // ==================== LOAD DATA ====================
+      function loadRequests() {
+        const stored = localStorage.getItem(STORAGE_KEY_REQUESTS);
+        if (stored) {
+          try {
+            return JSON.parse(stored);
+          } catch (e) {
+            return [];
+          }
+        }
+        return []; // Mulai kosong
+      }
+
+      function loadReviews() {
+        const stored = localStorage.getItem(STORAGE_KEY_REVIEWS);
+        if (stored) {
+          try {
+            return JSON.parse(stored);
+          } catch (e) {
+            return [];
+          }
+        }
+        return [
+          {
+            name: 'System',
+            rating: 5,
+            text: 'Selamat datang! Silakan beri ulasan dan rating bintang.',
+            time: new Date().toLocaleTimeString()
+          }
+        ];
+      }
+
+      function loadLogs() {
+        const stored = localStorage.getItem(STORAGE_KEY_LOGS);
+        if (stored) {
+          try {
+            return JSON.parse(stored);
+          } catch (e) {
+            return ['Sistem siap digunakan.'];
+          }
+        }
+        return ['Sistem siap digunakan.'];
+      }
+
+      // ==================== DATA ====================
+      let requests = loadRequests();
+      let reviews = loadReviews();
+      let logs = loadLogs();
+
+      // ==================== ELEMEN DOM ====================
+      const requestContainer = document.getElementById('request-list-container');
+      const logContainer = document.getElementById('log-container');
+      const jumlahRequestSpan = document.getElementById('jumlah-request');
+      const totalPermintaanSpan = document.getElementById('total-permintaan');
+      const totalDipinjamkanSpan = document.getElementById('total-dipinjamkan');
+      const totalMenungguSpan = document.getElementById('total-menunggu');
+      const totalSelesaiSpan = document.getElementById('total-selesai');
+      const reviewListContainer = document.getElementById('reviewListContainer');
+      const bubbleContainer = document.getElementById('bubbleContainer');
+      const verificationModalContainer = document.getElementById('verificationModalContainer');
+
+      // Form elements
+      const namaInput = document.getElementById('nama-siswa');
+      const kelasSelect = document.getElementById('kelas-siswa');
+      const jurusanInput = document.getElementById('jurusan-siswa');
+      const barangInput = document.getElementById('nama-barang');
+      const jumlahInput = document.getElementById('jumlah-barang');
+      const tanggalPinjamInput = document.getElementById('tanggal-pinjam');
+      const tanggalKembaliInput = document.getElementById('tanggal-kembali');
+      const keperluanInput = document.getElementById('keperluan');
+      const btnAjukan = document.getElementById('btnAjukan');
+
+      // Review elements
+      const ratingStars = document.querySelectorAll('#ratingStars i');
+      const reviewerName = document.getElementById('reviewerName');
+      const reviewText = document.getElementById('reviewText');
+      const btnKirimReview = document.getElementById('btnKirimReview');
+      
+      let currentRating = 0;
+      let pendingStatusChange = null; // Menyimpan data perubahan status yang tertunda
+
+      // ==================== FUNGSI HELPERS ====================
+      function escapeHtml(unsafe) {
+        if (!unsafe) return '';
+        return unsafe
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function saveRequests() {
+        localStorage.setItem(STORAGE_KEY_REQUESTS, JSON.stringify(requests));
+        updateStats();
+      }
+
+      function saveReviews() {
+        localStorage.setItem(STORAGE_KEY_REVIEWS, JSON.stringify(reviews));
+      }
+
+      function saveLogs() {
+        localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs));
+      }
+
+      function updateStats() {
+        if (totalPermintaanSpan) totalPermintaanSpan.innerText = requests.length;
+        
+        // Hitung berdasarkan status
+        const dipinjamkan = requests.filter(r => r.status === 'dipinjamkan').length;
+        const menunggu = requests.filter(r => r.status === 'menunggu').length;
+        const selesai = requests.filter(r => r.status === 'selesai').length;
+        
+        if (totalDipinjamkanSpan) totalDipinjamkanSpan.innerText = dipinjamkan;
+        if (totalMenungguSpan) totalMenungguSpan.innerText = menunggu;
+        if (totalSelesaiSpan) totalSelesaiSpan.innerText = selesai;
+      }
+
+      function addLog(message) {
+        logs.push(message);
+        if (logs.length > 10) logs.shift();
+        renderLogs();
+        saveLogs();
+      }
+
+      function renderLogs() {
+        logContainer.innerHTML = '';
+        logs.forEach(log => {
+          const logDiv = document.createElement('div');
+          logDiv.className = 'log-item';
+          logDiv.innerHTML = `<i class="fas fa-circle" style="color: #1f5a9e;"></i> ${log}`;
+          logContainer.appendChild(logDiv);
+        });
+        if (logs.length === 0) {
+          logContainer.innerHTML = `<div class="log-item"><i class="fas fa-circle" style="color: #1f5a9e;"></i> Tidak ada log.</div>`;
+        }
+      }
+
+      function showBubble(message = "Terima kasih! Barang peminjaman telah diajukan!") {
+        bubbleContainer.innerHTML = '';
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble-notification';
+        bubble.innerHTML = `
+          <div class="bubble-icon"><i class="fas fa-check-circle"></i></div>
+          <div class="bubble-text">${message}</div>
+        `;
+        bubbleContainer.appendChild(bubble);
+        setTimeout(() => {
+          if (bubble.parentNode === bubbleContainer) {
+            bubbleContainer.innerHTML = '';
+          }
+        }, 2500);
+      }
+
+      // Fungsi menampilkan modal verifikasi 2 langkah
+      function showVerificationModal(requestIndex, currentStatus) {
+        const req = requests[requestIndex];
+        if (!req) return;
+
+        pendingStatusChange = {
+          index: requestIndex,
+          from: currentStatus
+        };
+
+        const modalHtml = `
+          <div class="verification-modal" id="verificationModal">
+            <div class="verification-card">
+              <div class="verification-icon">
+                <i class="fas fa-question-circle"></i>
+              </div>
+              <div class="verification-title">Verifikasi 2 Langkah</div>
+              <div class="verification-question">Apakah barang sudah diserahkan?</div>
+              <div class="verification-item">
+                <p><strong>Nama:</strong> ${escapeHtml(req.nama)}</p>
+                <p><strong>Barang:</strong> ${escapeHtml(req.barang)} x${req.jumlah}</p>
+                <p><strong>Status saat ini:</strong> ${req.status === 'menunggu' ? 'Menunggu Barang' : 'Sudah Dipinjamkan'}</p>
+              </div>
+              <div class="verification-buttons">
+                <button class="verification-btn btn-ya" id="verifYa"><i class="fas fa-check"></i> Iya, sudah</button>
+                <button class="verification-btn btn-tidak" id="verifTidak"><i class="fas fa-times"></i> Tidak, batal</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        verificationModalContainer.innerHTML = modalHtml;
+
+        // Event listener untuk tombol Ya - SEKARANG LANGSUNG JADI SELESAI
+        document.getElementById('verifYa').addEventListener('click', function() {
+          if (pendingStatusChange) {
+            const idx = pendingStatusChange.index;
+            // Ubah status langsung menjadi 'selesai'
+            requests[idx].status = 'selesai';
+            saveRequests();
+            renderRequests();
+            addLog(`✅ Permintaan ${requests[idx].nama} (${requests[idx].barang}) telah selesai`);
+            closeVerificationModal();
+            showBubble("✓ Barang telah diserahkan. Status selesai.");
+          }
+        });
+
+        // Event listener untuk tombol Tidak
+        document.getElementById('verifTidak').addEventListener('click', function() {
+          closeVerificationModal();
+          showBubble("⏸️ Perubahan status dibatalkan");
+        });
+      }
+
+      function closeVerificationModal() {
+        verificationModalContainer.innerHTML = '';
+        pendingStatusChange = null;
+      }
+
+      // Fungsi toggle status dengan verifikasi
+      function toggleStatusWithVerification(index) {
+        if (index >= 0 && index < requests.length) {
+          const currentStatus = requests[index].status;
+          
+          // Logika berdasarkan status saat ini
+          if (currentStatus === 'menunggu') {
+            // Ingin menyelesaikan (verifikasi dulu)
+            showVerificationModal(index, currentStatus);
+          } else if (currentStatus === 'dipinjamkan') {
+            // Jika sudah dipinjamkan, bisa kembali ke menunggu (tanpa verifikasi)
+            requests[index].status = 'menunggu';
+            saveRequests();
+            renderRequests();
+            addLog(`🔄 Permintaan ${requests[index].nama} (${requests[index].barang}) dikembalikan ke status menunggu`);
+          } else if (currentStatus === 'selesai') {
+            // Jika sudah selesai, tidak bisa diubah lagi
+            alert('Permintaan sudah selesai dan tidak dapat diubah');
+          }
+        }
+      }
+
+      // ==================== RENDER REQUESTS ====================
+      function renderRequests() {
+        if (!requestContainer) return;
+        
+        if (requests.length === 0) {
+          requestContainer.innerHTML = `<div class="request-item">
+            <div class="request-header">
+              <span class="request-name">System</span>
+              <span class="request-time">-</span>
+            </div>
+            <div class="request-barang">Belum ada permintaan peminjaman</div>
+            <span class="request-keperluan">Silakan ajukan melalui form</span>
+          </div>`;
+          jumlahRequestSpan.innerText = '0 barang';
+          updateStats();
+          return;
+        }
+
+        let html = '';
+        requests.forEach((req, index) => {
+          let statusClass = '';
+          let statusIcon = '';
+          let statusText = '';
+          
+          if (req.status === 'menunggu') {
+            statusClass = 'menunggu';
+            statusIcon = 'fa-regular fa-clock';
+            statusText = 'Menunggu Barang';
+          } else if (req.status === 'dipinjamkan') {
+            statusClass = 'dipinjamkan';
+            statusIcon = 'fa-regular fa-circle-check';
+            statusText = 'Sudah Dipinjamkan';
+          } else if (req.status === 'selesai') {
+            statusClass = 'dipinjamkan'; // pakai style yang sama tapi beda icon
+            statusIcon = 'fa-solid fa-check-circle';
+            statusText = 'Selesai ✓';
+          }
+          
+          html += `
+            <div class="request-item" data-request-index="${index}">
+              <div class="request-header">
+                <span class="request-name">${escapeHtml(req.nama)}</span>
+                <span class="request-time">${escapeHtml(req.waktu || '')}</span>
+              </div>
+              <div class="kelas-jurusan">
+                <i class="fa-regular fa-building"></i> Kelas ${escapeHtml(req.kelas || '')} ${escapeHtml(req.jurusan ? '- ' + req.jurusan : '')}
+              </div>
+              <div class="request-barang">
+                <strong>${escapeHtml(req.barang)}</strong> × ${req.jumlah || 1}
+              </div>
+              <div class="request-keperluan">
+                <i class="fa-regular fa-note-sticky"></i> ${escapeHtml(req.keperluan || '-')}
+              </div>
+              <div style="font-size:0.75rem; margin:0.3rem 0; color:#1f4a7a; display:flex; gap:1rem;">
+                <span><i class="fa-regular fa-calendar"></i> Pinjam: ${escapeHtml(req.tanggalPinjam || '-')}</span>
+                <span><i class="fa-regular fa-calendar-check"></i> Kembali: ${escapeHtml(req.tanggalKembali || '-')}</span>
+              </div>
+              <div class="status-badge ${statusClass}" data-index="${index}">
+                <i class="${statusIcon}"></i> ${statusText}
+              </div>
+            </div>
+          `;
+        });
+        requestContainer.innerHTML = html;
+        jumlahRequestSpan.innerText = requests.length + ' barang';
+        updateStats();
+
+        // Tambahkan event listener untuk status badge
+        document.querySelectorAll('.status-badge').forEach(badge => {
+          badge.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const index = this.dataset.index;
+            if (index !== undefined) {
+              toggleStatusWithVerification(parseInt(index));
+            }
+          });
+        });
+
+        // Tambahkan event listener untuk seluruh item (opsional)
+        document.querySelectorAll('.request-item').forEach(item => {
+          item.addEventListener('click', function(e) {
+            // Jika yang diklik bukan badge, bisa untuk melihat detail
+            if (!e.target.closest('.status-badge')) {
+              const index = this.dataset.requestIndex;
+              if (index !== undefined) {
+                const req = requests[parseInt(index)];
+                alert(`Detail permintaan:\nNama: ${req.nama}\nKelas: ${req.kelas} ${req.jurusan}\nBarang: ${req.barang} x${req.jumlah}\nStatus: ${req.status === 'menunggu' ? 'Menunggu' : (req.status === 'dipinjamkan' ? 'Sudah Dipinjamkan' : 'Selesai')}`);
+              }
+            }
+          });
+        });
+      }
+
+      // ==================== RENDER REVIEWS ====================
+      function renderReviews() {
+        if (!reviewListContainer) return;
+        
+        if (reviews.length === 0) {
+          reviewListContainer.innerHTML = `<div class="review-item">
+            <div class="review-item-header">
+              <span class="reviewer-name">System</span>
+              <span class="review-stars"></span>
+            </div>
+            <div class="review-text">Belum ada ulasan. Jadilah yang pertama!</div>
+          </div>`;
+          return;
+        }
+
+        let html = '';
+        [...reviews].reverse().forEach(rev => {
+          let stars = '';
+          for (let i = 0; i < 5; i++) {
+            stars += i < rev.rating ? '★' : '☆';
+          }
+          html += `
+            <div class="review-item">
+              <div class="review-item-header">
+                <span class="reviewer-name">${escapeHtml(rev.name) || 'Anonim'}</span>
+                <span class="review-stars">${stars}</span>
+              </div>
+              <div class="review-text">${escapeHtml(rev.text)}</div>
+            </div>
+          `;
+        });
+        reviewListContainer.innerHTML = html;
+      }
+
+      // ==================== EVENT LISTENERS ====================
+      
+      // Rating Bintang
+      ratingStars.forEach(star => {
+        star.addEventListener('mouseenter', function() {
+          const rating = parseInt(this.dataset.rating);
+          ratingStars.forEach((s, index) => {
+            if (index < rating) {
+              s.classList.remove('fa-regular');
+              s.classList.add('fa-solid', 'active');
+            } else {
+              s.classList.remove('fa-solid', 'active');
+              s.classList.add('fa-regular');
+            }
+          });
+        });
+
+        star.addEventListener('mouseleave', function() {
+          ratingStars.forEach((s, index) => {
+            if (index < currentRating) {
+              s.classList.remove('fa-regular');
+              s.classList.add('fa-solid', 'active');
+            } else {
+              s.classList.remove('fa-solid', 'active');
+              s.classList.add('fa-regular');
+            }
+          });
+        });
+
+        star.addEventListener('click', function() {
+          currentRating = parseInt(this.dataset.rating);
+          ratingStars.forEach((s, index) => {
+            if (index < currentRating) {
+              s.classList.remove('fa-regular');
+              s.classList.add('fa-solid', 'active');
+            } else {
+              s.classList.remove('fa-solid', 'active');
+              s.classList.add('fa-regular');
+            }
+          });
+          addLog(`⭐ Dipilih rating ${currentRating} bintang`);
+        });
+      });
+
+      // Kirim Review
+      btnKirimReview.addEventListener('click', function() {
+        const name = reviewerName.value.trim() || 'Anonim';
+        const text = reviewText.value.trim();
+        
+        if (!text) {
+          alert('Tolong tulis ulasan Anda terlebih dahulu');
+          return;
+        }
+
+        if (currentRating === 0) {
+          alert('Pilih rating bintang 1-5 terlebih dahulu');
+          return;
+        }
+
+        const newReview = {
+          name: name,
+          rating: currentRating,
+          text: text,
+          time: new Date().toLocaleTimeString()
+        };
+
+        reviews.push(newReview);
+        saveReviews();
+        renderReviews();
+        addLog(`💬 Ulasan baru dari ${name}: ${text.substring(0,30)}... (${currentRating}⭐)`);
+
+        reviewText.value = '';
+        reviewerName.value = '';
+        currentRating = 0;
+        ratingStars.forEach(s => {
+          s.classList.remove('fa-solid', 'active');
+          s.classList.add('fa-regular');
+        });
+      });
+
+      // Ajukan Peminjaman
+      btnAjukan.addEventListener('click', function() {
+        const nama = namaInput.value.trim();
+        const kelas = kelasSelect.value;
+        const jurusan = jurusanInput.value.trim();
+        const barang = barangInput.value.trim();
+        const jumlah = parseInt(jumlahInput.value) || 1;
+        const tanggalPinjam = tanggalPinjamInput.value;
+        const tanggalKembali = tanggalKembaliInput.value;
+        const keperluan = keperluanInput.value.trim();
+
+        if (!nama) {
+          alert('Nama siswa harus diisi');
+          return;
+        }
+        if (!barang) {
+          alert('Tuliskan barang yang ingin dipinjam');
+          return;
+        }
+        if (jumlah < 1) {
+          alert('Jumlah minimal 1');
+          return;
+        }
+        if (!tanggalKembali) {
+          alert('Isi tanggal pengembalian');
+          return;
+        }
+
+        const newRequest = {
+          nama: nama,
+          kelas: kelas,
+          jurusan: jurusan || '-',
+          barang: barang,
+          jumlah: jumlah,
+          tanggalPinjam: tanggalPinjam || '2026-03-13',
+          tanggalKembali: tanggalKembali,
+          keperluan: keperluan || 'Tidak ada keterangan',
+          waktu: new Date().toLocaleTimeString(),
+          status: 'menunggu'
+        };
+
+        requests.push(newRequest);
+        saveRequests();
+        renderRequests();
+        addLog(`📋 ${nama} (Kelas ${kelas} ${jurusan}) meminta ${jumlah} x ${barang}`);
+        
+        showBubble("Terima kasih! Barang peminjaman telah diajukan!");
+
+        // Reset form
+        barangInput.value = '';
+        jurusanInput.value = '';
+        keperluanInput.value = '';
+        jumlahInput.value = '1';
+        
+        const nextWeek = new Date();
+        nextWeek.setDate(nextWeek.getDate() + 7);
+        const year = nextWeek.getFullYear();
+        const month = String(nextWeek.getMonth() + 1).padStart(2, '0');
+        const day = String(nextWeek.getDate()).padStart(2, '0');
+        tanggalKembaliInput.value = `${year}-${month}-${day}`;
+      });
+
+      // Simulasi
+      document.getElementById('btnSimulasi').addEventListener('click', function() {
+        const namaList = ['Budi', 'Siti', 'Joko', 'Dewi', 'Rizky', 'Alya'];
+        const barangList = ['Kamera DSLR', 'Microphone', 'Tripod', 'Proyektor', 'Laptop', 'Speaker', 'Alat Praktek', 'Seragam Pramuka'];
+        const keperluanList = ['Praktek video', 'Presentasi', 'Kegiatan OSIS', 'Ekstrakurikuler', 'Lomba', 'Tugas kelompok'];
+        const jurusanList = ['IPA', 'IPS', 'Bahasa', 'Agama', 'Umum'];
+        
+        const randomNama = namaList[Math.floor(Math.random() * namaList.length)];
+        const randomBarang = barangList[Math.floor(Math.random() * barangList.length)];
+        const randomKeperluan = keperluanList[Math.floor(Math.random() * keperluanList.length)];
+        const randomJurusan = jurusanList[Math.floor(Math.random() * jurusanList.length)];
+        const randomKelas = ['10', '11', '12'][Math.floor(Math.random() * 3)];
+        const randomJumlah = Math.floor(Math.random() * 3) + 1;
+        
+        // Random status
+        const statusRand = Math.random();
+        let randomStatus = 'menunggu';
+        if (statusRand > 0.6) randomStatus = 'dipinjamkan';
+        if (statusRand > 0.9) randomStatus = 'selesai';
+        
+        const pinjamDate = new Date();
+        const kembaliDate = new Date();
+        kembaliDate.setDate(pinjamDate.getDate() + Math.floor(Math.random() * 5) + 3);
+        
+        const formatPinjam = pinjamDate.toISOString().split('T')[0];
+        const formatKembali = kembaliDate.toISOString().split('T')[0];
+        
+        const simulasiRequest = {
+          nama: randomNama,
+          kelas: randomKelas,
+          jurusan: randomJurusan,
+          barang: randomBarang,
+          jumlah: randomJumlah,
+          tanggalPinjam: formatPinjam,
+          tanggalKembali: formatKembali,
+          keperluan: randomKeperluan,
+          waktu: new Date().toLocaleTimeString(),
+          status: randomStatus
+        };
+        
+        requests.push(simulasiRequest);
+        saveRequests();
+        renderRequests();
+        addLog(`🔄 Simulasi: ${randomNama} (Kelas ${randomKelas} ${randomJurusan}) meminta ${randomJumlah} x ${randomBarang} (${randomStatus})`);
+      });
+
+      // Hapus log
+      document.getElementById('btnHapusLog').addEventListener('click', function() {
+        logs = ['Log dibersihkan.'];
+        saveLogs();
+        renderLogs();
+      });
+
+      // Tutup modal jika klik di luar
+      window.addEventListener('click', function(e) {
+        if (e.target.classList.contains('verification-modal')) {
+          closeVerificationModal();
+        }
+      });
+
+      // ==================== INITIAL RENDER ====================
+      renderRequests();
+      renderReviews();
+      renderLogs();
+      
+      // Set default tanggal kembali
+      const today = new Date();
+      const nextWeek = new Date();
+      nextWeek.setDate(today.getDate() + 7);
+      const year = nextWeek.getFullYear();
+      const month = String(nextWeek.getMonth() + 1).padStart(2, '0');
+      const day = String(nextWeek.getDate()).padStart(2, '0');
+      tanggalKembaliInput.value = `${year}-${month}-${day}`;
+
+      updateStats();
+    })();
+  </script>
+</body>
+</html>
